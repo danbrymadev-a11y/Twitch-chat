@@ -150,9 +150,23 @@ body {
   opacity: 0.6;
 }
 
-/* Color schemes - Celeste/Blue tones by role importance */
+/* Emotes */
+:root {
+  --emote-size: 2.2em;
+}
 
-/* Mod - Cyan dark (most important) */
+.emote {
+  vertical-align: middle;
+  height: var(--emote-size);
+  margin: -4px 4px;
+  display: inline-block;
+}
+
+/* ============================================
+   COLOR SCHEMES - EDIT COLORS HERE
+   ============================================ */
+
+/* Mod - Cyan oscuro (mas importante) */
 .type-mod .username-badge { background: #0891b2; }
 .type-mod .bg-shadow { background: #0891b2; }
 .type-mod .deco-curve { border-color: #0891b2; }
@@ -163,29 +177,7 @@ body {
 .type-mod .user-tag { background: #164e63; color: white; }
 .type-mod .bottom-bar { background: #0891b2; }
 
-/* Subscriber - Blue */
-.type-subscriber .username-badge { background: #3b82f6; }
-.type-subscriber .bg-shadow { background: #3b82f6; }
-.type-subscriber .deco-curve { border-color: #3b82f6; }
-.type-subscriber .deco-heart { color: #3b82f6; }
-.type-subscriber .deco-sparkle { color: #3b82f6; }
-.type-subscriber .external-sparkle { color: #3b82f6; }
-.type-subscriber .external-sparkle-small { color: #3b82f6; }
-.type-subscriber .user-tag { background: #3b82f6; color: white; }
-.type-subscriber .bottom-bar { background: #3b82f6; }
-
-/* VIP - Teal */
-.type-vip .username-badge { background: #14b8a6; }
-.type-vip .bg-shadow { background: #14b8a6; }
-.type-vip .deco-curve { border-color: #14b8a6; }
-.type-vip .deco-heart { color: #14b8a6; }
-.type-vip .deco-sparkle { color: #14b8a6; }
-.type-vip .external-sparkle { color: #14b8a6; }
-.type-vip .external-sparkle-small { color: #14b8a6; }
-.type-vip .user-tag { background: #14b8a6; color: white; }
-.type-vip .bottom-bar { background: #14b8a6; }
-
-/* Regular - Sky light */
+/* Chat Regular - Sky claro */
 .type-regular .username-badge { background: #7dd3fc; }
 .type-regular .bg-shadow { background: #7dd3fc; }
 .type-regular .deco-curve { border-color: #7dd3fc; }
@@ -195,7 +187,18 @@ body {
 .type-regular .external-sparkle-small { color: #7dd3fc; }
 .type-regular .bottom-bar { background: #7dd3fc; }
 
-/* Follower - Sky very light */
+/* Raid - Teal */
+.type-raid .username-badge { background: #14b8a6; }
+.type-raid .bg-shadow { background: #14b8a6; }
+.type-raid .deco-curve { border-color: #14b8a6; }
+.type-raid .deco-heart { color: #14b8a6; }
+.type-raid .deco-sparkle { color: #14b8a6; }
+.type-raid .external-sparkle { color: #14b8a6; }
+.type-raid .external-sparkle-small { color: #14b8a6; }
+.type-raid .user-tag { background: #0f766e; color: white; }
+.type-raid .bottom-bar { background: #14b8a6; }
+
+/* Nuevo Seguidor - Sky muy claro */
 .type-follower .username-badge { background: #bae6fd; color: #0c4a6e; }
 .type-follower .bg-shadow { background: #bae6fd; }
 .type-follower .deco-curve { border-color: #bae6fd; }
@@ -206,18 +209,32 @@ body {
 .type-follower .user-tag { background: #bae6fd; color: #0c4a6e; }
 .type-follower .bottom-bar { background: #bae6fd; }
 
-/* New Subscriber event - Blue */
-.type-new-sub .username-badge { background: #3b82f6; }
-.type-new-sub .bg-shadow { background: #3b82f6; }
-.type-new-sub .deco-curve { border-color: #3b82f6; }
-.type-new-sub .deco-heart { color: #3b82f6; }
-.type-new-sub .deco-sparkle { color: #3b82f6; }
-.type-new-sub .external-sparkle { color: #3b82f6; }
-.type-new-sub .external-sparkle-small { color: #3b82f6; }
-.type-new-sub .user-tag { background: #1d4ed8; color: white; }
-.type-new-sub .bottom-bar { background: #3b82f6; }
+/* Nueva Sub - Blue */
+.type-subscriber .username-badge { background: #3b82f6; }
+.type-subscriber .bg-shadow { background: #3b82f6; }
+.type-subscriber .deco-curve { border-color: #3b82f6; }
+.type-subscriber .deco-heart { color: #3b82f6; }
+.type-subscriber .deco-sparkle { color: #3b82f6; }
+.type-subscriber .external-sparkle { color: #3b82f6; }
+.type-subscriber .external-sparkle-small { color: #3b82f6; }
+.type-subscriber .user-tag { background: #1d4ed8; color: white; }
+.type-subscriber .bottom-bar { background: #3b82f6; }
 
-/* Animations */
+/* Bits - Indigo/Purple */
+.type-bits .username-badge { background: #8b5cf6; }
+.type-bits .bg-shadow { background: #8b5cf6; }
+.type-bits .deco-curve { border-color: #8b5cf6; }
+.type-bits .deco-heart { color: #8b5cf6; }
+.type-bits .deco-sparkle { color: #8b5cf6; }
+.type-bits .external-sparkle { color: #8b5cf6; }
+.type-bits .external-sparkle-small { color: #8b5cf6; }
+.type-bits .user-tag { background: #6d28d9; color: white; }
+.type-bits .bottom-bar { background: #8b5cf6; }
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
 @keyframes slide-in-left {
   0% {
     opacity: 0;
