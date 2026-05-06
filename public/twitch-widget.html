@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Twitch Chat Overlay - Celeste</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    #chat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      padding: 20px;
+      max-width: 500px;
+    }
+
+    .chat-message {
+      position: relative;
+      display: inline-block;
+      opacity: 0;
+      animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .chat-message.removing {
+      animation: slideOutLeft 0.4s ease-in forwards;
+    }
+
+    @keyframes slideInLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-100px) translateY(-20px) scale(0.8);
+      }
+      50% {
+        opacity: 0.8;
+        transform: translateX(10px) translateY(0) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0) scale(1);
+      }
+    }
+
+    @keyframes slideOutLeft {
+      0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(-50px) scale(0.8);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .message-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Background shadow container */
+    .bg-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      opacity: 0.2;
+      transform: translate(4px, 4px);
+    }
+    .bg-shadow.regular { background: #7dd3fc; }
+    .bg-shadow.mod { background: #0891b2; }
+    .bg-shadow.vip { background: #14b8a6; }
+    .bg-shadow.sub { background: #38bdf8; }
+    .bg-shadow.follower { background: #bae6fd; }
+    .bg-shadow.subscriber { background: #3b82f6; }
+
+    /* Username badge */
+    .username-badge {
+      position: absolute;
+      top: -12px;
+      left: 16px;
+      padding: 8px 20px;
+      border-radius: 9999px;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 20;
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.15);
+      letter-spacing: 0.5px;
+    }
+    .username-badge.regular { background: #7dd3fc; }
+    .username-badge.mod { background: #0891b2; }
+    .username-badge.vip { background: #14b8a6; }
+    .username-badge.sub { background: #38bdf8; }
+    .username-badge.follower { background: #bae6fd; color: #0c4a6e; }
+    .username-badge.subscriber { background: #3b82f6; }
+
+    /* Message container */
+    .message-box {
+      position: relative;
+      background: white;
+      border-radius: 36px;
+      padding: 28px 24px 20px 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    /* Decorative curved line */
+    .decorative-line {
+      position: absolute;
+      top: 12px;
+      right: 40px;
+      width: 48px;
+      height: 24px;
+      border: 2px dashed;
+      border-radius: 9999px;
+      border-bottom: none;
+      opacity: 0.3;
+    }
+    .decorative-line.regular { border-color: #7dd3fc; }
+    .decorative-line.mod { border-color: #0891b2; }
+    .decorative-line.vip { border-color: #14b8a6; }
+    .decorative-line.sub { border-color: #38bdf8; }
+    .decorative-line.follower { border-color: #bae6fd; }
+    .decorative-line.subscriber { border-color: #3b82f6; }
+
+    /* Small decorative heart */
+    .decorative-heart {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      width: 12px;
+      height: 12px;
+      opacity: 0.4;
+    }
+    .decorative-heart.regular { fill: #7dd3fc; }
+    .decorative-heart.mod { fill: #0891b2; }
+    .decorative-heart.vip { fill: #14b8a6; }
+    .decorative-heart.sub { fill: #38bdf8; }
+    .decorative-heart.follower { fill: #bae6fd; }
+    .decorative-heart.subscriber { fill: #3b82f6; }
+
+    /* Badge icon container */
+    .badge-icon {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      width: 28px;
+      height: 36px;
+      border-radius: 0 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      opacity: 0.8;
+    }
+    .badge-icon.mod { background: #cffafe; }
+    .badge-icon.sub { background: #e0f2fe; }
+    .badge-icon.follower { background: #f0f9ff; }
+    .badge-icon.subscriber { background: #dbeafe; }
+
+    .badge-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    .badge-icon.mod svg { fill: #0e7490; }
+    .badge-icon.sub svg { fill: #0284c7; }
+    .badge-icon.follower svg { fill: #0ea5e9; }
+    .badge-icon.subscriber svg { fill: #2563eb; }
+
+    /* Message text */
+    .message-text {
+      color: #4b5563;
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      padding-right: 0;
+    }
+
+    .message-text.has-icon {
+      padding-right: 40px;
+    }
+
+    .message-text.has-tag {
+      padding-bottom: 20px;
+    }
+
+    /* User type tag */
+    .user-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .user-tag.mod { background: #0e7490; color: white; }
+    .user-tag.vip { background: #14b8a6; color: white; }
+    .user-tag.sub { background: #38bdf8; color: white; }
+    .user-tag.follower { background: #7dd3fc; color: #0c4a6e; }
+    .user-tag.subscriber { background: #3b82f6; color: white; }
+
+    /* Bottom decorative bar */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      border-radius: 0 0 36px 36px;
+      opacity: 0.6;
+    }
+    .bottom-bar.regular { background: #7dd3fc; }
+    .bottom-bar.mod { background: #0891b2; }
+    .bottom-bar.vip { background: #14b8a6; }
+    .bottom-bar.sub { background: #38bdf8; }
+    .bottom-bar.follower { background: #bae6fd; }
+    .bottom-bar.subscriber { background: #3b82f6; }
+
+    /* Corner sparkle */
+    .sparkle {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      width: 10px;
+      height: 10px;
+      opacity: 0.4;
+    }
+    .sparkle.regular { fill: #7dd3fc; }
+    .sparkle.mod { fill: #0891b2; }
+    .sparkle.vip { fill: #14b8a6; }
+    .sparkle.sub { fill: #38bdf8; }
+    .sparkle.follower { fill: #bae6fd; }
+    .sparkle.subscriber { fill: #3b82f6; }
+
+    /* External sparkles */
+    .external-sparkle {
+      position: absolute;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .external-sparkle.s1 {
+      right: -12px;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      opacity: 0.7;
+    }
+    .external-sparkle.s2 {
+      right: -20px;
+      top: 25%;
+      width: 8px;
+      height: 8px;
+      opacity: 0.5;
+      animation-delay: 0.5s;
+    }
+    .external-sparkle.regular { fill: #7dd3fc; }
+    .external-sparkle.mod { fill: #0891b2; }
+    .external-sparkle.vip { fill: #14b8a6; }
+    .external-sparkle.sub { fill: #38bdf8; }
+    .external-sparkle.follower { fill: #bae6fd; }
+    .external-sparkle.subscriber { fill: #3b82f6; }
+  </style>
+</head>
+<body>
+  <div id="chat-container"></div>
+
+  <script>
+    // Configuration
+    const MAX_MESSAGES = 5;
+    const MESSAGE_DURATION = 10000; // 10 seconds before message disappears
+
+    const chatContainer = document.getElementById('chat-container');
+
+    // SVG icons
+    const icons = {
+      heart: `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+      sparkle: `<svg viewBox="0 0 24 24"><path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/></svg>`,
+      mod: `<svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>`,
+      check: `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>`,
+      star: `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`
+    };
+
+    function getUserType(data) {
+      if (data.badges) {
+        if (data.badges.find(b => b.type === 'moderator')) return 'mod';
+        if (data.badges.find(b => b.type === 'vip')) return 'vip';
+        if (data.badges.find(b => b.type === 'subscriber')) return 'sub';
+      }
+      return 'regular';
+    }
+
+    function createMessage(name, text, type) {
+      const messageEl = document.createElement('div');
+      messageEl.className = 'chat-message';
+      
+      const hasIcon = ['mod', 'sub', 'follower', 'subscriber'].includes(type);
+      const hasTag = ['mod', 'vip', 'sub', 'follower', 'subscriber'].includes(type);
+      
+      const tagTexts = {
+        mod: 'mod',
+        vip: 'vip',
+        sub: 'sub',
+        follower: 'follow',
+        subscriber: 'sub'
+      };
+
+      const iconSvg = {
+        mod: icons.mod,
+        sub: icons.check,
+        follower: icons.heart,
+        subscriber: icons.star
+      };
+
+      messageEl.innerHTML = `
+        <div class="message-wrapper">
+          <div class="bg-shadow ${type}"></div>
+          <div class="username-badge ${type}">${name}</div>
+          <div class="message-box">
+            <div class="decorative-line ${type}"></div>
+            <svg class="decorative-heart ${type}" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            ${hasIcon ? `<div class="badge-icon ${type}">${iconSvg[type] || icons.check}</div>` : ''}
+            <p class="message-text ${hasIcon ? 'has-icon' : ''} ${hasTag ? 'has-tag' : ''}">${text}</p>
+            ${hasTag ? `<div class="user-tag ${type}">${tagTexts[type]}</div>` : ''}
+            <svg class="sparkle ${type}" viewBox="0 0 24 24"><path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/></svg>
+            <div class="bottom-bar ${type}"></div>
+          </div>
+          <svg class="external-sparkle s1 ${type}" viewBox="0 0 24 24"><path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/></svg>
+          <svg class="external-sparkle s2 ${type}" viewBox="0 0 24 24"><path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/></svg>
+        </div>
+      `;
+
+      return messageEl;
+    }
+
+    function addMessage(name, text, type = 'regular') {
+      const messageEl = createMessage(name, text, type);
+      chatContainer.appendChild(messageEl);
+
+      // Remove old messages if exceeding max
+      while (chatContainer.children.length > MAX_MESSAGES) {
+        const oldMessage = chatContainer.firstChild;
+        oldMessage.classList.add('removing');
+        setTimeout(() => oldMessage.remove(), 400);
+      }
+
+      // Auto-remove after duration
+      setTimeout(() => {
+        if (messageEl.parentNode) {
+          messageEl.classList.add('removing');
+          setTimeout(() => messageEl.remove(), 400);
+        }
+      }, MESSAGE_DURATION);
+    }
+
+    // StreamElements event listener
+    window.addEventListener('onEventReceived', function(obj) {
+      if (!obj.detail.event) return;
+      
+      const listener = obj.detail.listener.split("-")[0];
+      const event = obj.detail.event;
+      
+      let name, message, type;
+
+      if (listener === "message") {
+        name = event.name;
+        message = event.text;
+        type = getUserType(event);
+        addMessage(name, message, type);
+      }
+      else if (listener === "follower") {
+        name = "NUEVO AMIGO!";
+        message = `${event.name} ahora te sigue`;
+        type = "follower";
+        addMessage(name, message, type);
+      }
+      else if (listener === "subscriber") {
+        name = "NUEVA SUB!";
+        message = `${event.name} se ha suscrito`;
+        type = "subscriber";
+        addMessage(name, message, type);
+      }
+    });
+
+    // ============================================
+    // DEMO: Descomenta las siguientes lineas para probar en el navegador
+    // ============================================
+    // setTimeout(() => addMessage('mochilover', 'hola chat! este es un mensaje regular', 'regular'), 500);
+    // setTimeout(() => addMessage('turboturkeys', 'este es un mensaje de moderador', 'mod'), 1500);
+    // setTimeout(() => addMessage('cupidiko', 'este es un mensaje de VIP', 'vip'), 2500);
+    // setTimeout(() => addMessage('pixelbyte', 'este es un mensaje de suscriptor', 'sub'), 3500);
+    // setTimeout(() => addMessage('NUEVO AMIGO!', 'kawaiigamer ahora te sigue', 'follower'), 4500);
+    // setTimeout(() => addMessage('NUEVA SUB!', 'superchat99 se ha suscrito', 'subscriber'), 5500);
+  </script>
+</body>
+</html>
