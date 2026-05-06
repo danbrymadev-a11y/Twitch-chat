@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: transparent;
+  overflow: hidden;
+}
+
+#chat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+}
+
+.chat-message {
+  position: relative;
+  display: inline-block;
+  animation: slide-in-left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.chat-message.removing {
+  animation: slide-out-left 0.4s ease-in forwards;
+}
+
+.message-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Username badge */
+.username-badge {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  z-index: 20;
+  padding: 8px 20px;
+  border-radius: 9999px;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  letter-spacing: 0.025em;
+}
+
+/* Background shadow container */
+.bg-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 36px;
+  opacity: 0.2;
+  transform: translate(4px, 4px);
+}
+
+/* Message container */
+.message-container {
+  position: relative;
+  background: white;
+  border-radius: 36px;
+  padding: 28px 24px 20px 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+/* Decorative elements */
+.deco-curve {
+  position: absolute;
+  top: 12px;
+  right: 40px;
+  width: 48px;
+  height: 24px;
+  border: 2px dashed;
+  border-radius: 9999px;
+  border-bottom: none;
+  opacity: 0.3;
+}
+
+.deco-heart {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  opacity: 0.4;
+}
+
+.deco-sparkle {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  opacity: 0.4;
+}
+
+.external-sparkle {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  opacity: 0.7;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.external-sparkle-small {
+  position: absolute;
+  right: -20px;
+  top: 25%;
+  opacity: 0.5;
+  animation: pulse 2s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+/* Message text */
+.message-text {
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+
+.message-text.has-tag {
+  padding-bottom: 20px;
+}
+
+/* User type tag */
+.user-tag {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Bottom bar */
+.bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 0 0 36px 36px;
+  opacity: 0.6;
+}
+
+/* Emotes */
+:root {
+  --emote-size: 2.2em;
+}
+
+.emote {
+  vertical-align: middle;
+  height: var(--emote-size);
+  margin: -4px 4px;
+  display: inline-block;
+}
+
+/* ============================================
+   COLOR SCHEMES - EDIT COLORS HERE
+   ============================================ */
+
+/* Mod - Cyan oscuro (mas importante) */
+.type-mod .username-badge { background: #0891b2; }
+.type-mod .bg-shadow { background: #0891b2; }
+.type-mod .deco-curve { border-color: #0891b2; }
+.type-mod .deco-heart { color: #0891b2; }
+.type-mod .deco-sparkle { color: #0891b2; }
+.type-mod .external-sparkle { color: #0891b2; }
+.type-mod .external-sparkle-small { color: #0891b2; }
+.type-mod .user-tag { background: #164e63; color: white; }
+.type-mod .bottom-bar { background: #0891b2; }
+
+/* Chat Regular - Sky claro */
+.type-regular .username-badge { background: #7dd3fc; }
+.type-regular .bg-shadow { background: #7dd3fc; }
+.type-regular .deco-curve { border-color: #7dd3fc; }
+.type-regular .deco-heart { color: #7dd3fc; }
+.type-regular .deco-sparkle { color: #7dd3fc; }
+.type-regular .external-sparkle { color: #7dd3fc; }
+.type-regular .external-sparkle-small { color: #7dd3fc; }
+.type-regular .bottom-bar { background: #7dd3fc; }
+
+/* Raid - Teal */
+.type-raid .username-badge { background: #14b8a6; }
+.type-raid .bg-shadow { background: #14b8a6; }
+.type-raid .deco-curve { border-color: #14b8a6; }
+.type-raid .deco-heart { color: #14b8a6; }
+.type-raid .deco-sparkle { color: #14b8a6; }
+.type-raid .external-sparkle { color: #14b8a6; }
+.type-raid .external-sparkle-small { color: #14b8a6; }
+.type-raid .user-tag { background: #0f766e; color: white; }
+.type-raid .bottom-bar { background: #14b8a6; }
+
+/* Nuevo Seguidor - Sky muy claro */
+.type-follower .username-badge { background: #bae6fd; color: #0c4a6e; }
+.type-follower .bg-shadow { background: #bae6fd; }
+.type-follower .deco-curve { border-color: #bae6fd; }
+.type-follower .deco-heart { color: #38bdf8; }
+.type-follower .deco-sparkle { color: #38bdf8; }
+.type-follower .external-sparkle { color: #38bdf8; }
+.type-follower .external-sparkle-small { color: #38bdf8; }
+.type-follower .user-tag { background: #bae6fd; color: #0c4a6e; }
+.type-follower .bottom-bar { background: #bae6fd; }
+
+/* Nueva Sub - Blue */
+.type-subscriber .username-badge { background: #3b82f6; }
+.type-subscriber .bg-shadow { background: #3b82f6; }
+.type-subscriber .deco-curve { border-color: #3b82f6; }
+.type-subscriber .deco-heart { color: #3b82f6; }
+.type-subscriber .deco-sparkle { color: #3b82f6; }
+.type-subscriber .external-sparkle { color: #3b82f6; }
+.type-subscriber .external-sparkle-small { color: #3b82f6; }
+.type-subscriber .user-tag { background: #1d4ed8; color: white; }
+.type-subscriber .bottom-bar { background: #3b82f6; }
+
+/* Bits - Indigo/Purple */
+.type-bits .username-badge { background: #8b5cf6; }
+.type-bits .bg-shadow { background: #8b5cf6; }
+.type-bits .deco-curve { border-color: #8b5cf6; }
+.type-bits .deco-heart { color: #8b5cf6; }
+.type-bits .deco-sparkle { color: #8b5cf6; }
+.type-bits .external-sparkle { color: #8b5cf6; }
+.type-bits .external-sparkle-small { color: #8b5cf6; }
+.type-bits .user-tag { background: #6d28d9; color: white; }
+.type-bits .bottom-bar { background: #8b5cf6; }
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes slide-in-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px) translateY(-20px) scale(0.8);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(10px) translateY(0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-out-left {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50px) scale(0.8);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}

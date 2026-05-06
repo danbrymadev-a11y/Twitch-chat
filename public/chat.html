@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitch Chat Widget</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/comfy.js@latest/dist/comfy.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: transparent;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    #chat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 500px;
+    }
+
+    .chat-message {
+      position: relative;
+      display: inline-block;
+      animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideInLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-100px) translateY(-20px) scale(0.8);
+      }
+      50% {
+        opacity: 0.8;
+        transform: translateX(10px) translateY(0) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0) scale(1);
+      }
+    }
+
+    .chat-message.removing {
+      animation: fadeOut 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        transform: translateX(-50px) scale(0.9);
+      }
+    }
+
+    /* Background shadow container */
+    .bg-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 36px;
+      opacity: 0.2;
+      transform: translate(4px, 4px);
+    }
+
+    /* Main message container */
+    .message-box {
+      position: relative;
+      background: white;
+      border-radius: 36px;
+      padding: 28px 24px 20px 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    /* Username badge */
+    .username-badge {
+      position: absolute;
+      top: -12px;
+      left: 16px;
+      padding: 8px 20px;
+      border-radius: 9999px;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.025em;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+
+    /* Decorative curved line */
+    .deco-curve {
+      position: absolute;
+      top: 12px;
+      right: 40px;
+      width: 48px;
+      height: 24px;
+      border: 2px dashed;
+      border-radius: 9999px;
+      border-bottom: none;
+      opacity: 0.3;
+    }
+
+    /* Decorative heart */
+    .deco-heart {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      width: 12px;
+      height: 12px;
+      opacity: 0.4;
+    }
+
+    /* Badge icon container */
+    .badge-icon {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      width: 28px;
+      height: 36px;
+      border-radius: 0 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.8;
+    }
+
+    .badge-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Message text */
+    .message-text {
+      color: #4b5563;
+      font-size: 15px;
+      line-height: 1.625;
+      font-weight: 500;
+      letter-spacing: 0.025em;
+    }
+
+    .message-text.has-icon {
+      padding-right: 40px;
+    }
+
+    .message-text.has-tag {
+      padding-bottom: 20px;
+    }
+
+    /* User type tag */
+    .user-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Bottom decorative bar */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      border-radius: 0 0 36px 36px;
+      opacity: 0.6;
+    }
+
+    /* Decorative sparkle */
+    .deco-sparkle {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      width: 10px;
+      height: 10px;
+      opacity: 0.4;
+    }
+
+    /* External sparkles */
+    .external-sparkle {
+      position: absolute;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .external-sparkle.right-1 {
+      right: -12px;
+      top: 50%;
+      opacity: 0.7;
+    }
+
+    .external-sparkle.right-2 {
+      right: -20px;
+      top: 25%;
+      opacity: 0.5;
+      animation-delay: 0.5s;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Color themes - Celeste/Blue gradient based on role importance */
+    /* Mod - Most important - Cyan 600 */
+    .theme-mod .bg-shadow { background-color: #0891b2; }
+    .theme-mod .username-badge { background-color: #0891b2; }
+    .theme-mod .deco-curve { border-color: #0891b2; }
+    .theme-mod .deco-heart { color: #0891b2; }
+    .theme-mod .badge-icon { background-color: #cffafe; color: #0891b2; }
+    .theme-mod .user-tag { background-color: #164e63; color: white; }
+    .theme-mod .bottom-bar { background-color: #0891b2; }
+    .theme-mod .deco-sparkle { color: #0891b2; }
+    .theme-mod .external-sparkle { color: #0891b2; }
+
+    /* VIP - Teal 500 */
+    .theme-vip .bg-shadow { background-color: #14b8a6; }
+    .theme-vip .username-badge { background-color: #14b8a6; }
+    .theme-vip .deco-curve { border-color: #14b8a6; }
+    .theme-vip .deco-heart { color: #14b8a6; }
+    .theme-vip .badge-icon { background-color: #ccfbf1; color: #14b8a6; }
+    .theme-vip .user-tag { background-color: #14b8a6; color: white; }
+    .theme-vip .bottom-bar { background-color: #14b8a6; }
+    .theme-vip .deco-sparkle { color: #14b8a6; }
+    .theme-vip .external-sparkle { color: #14b8a6; }
+
+    /* Subscriber - Blue 500 */
+    .theme-subscriber .bg-shadow { background-color: #3b82f6; }
+    .theme-subscriber .username-badge { background-color: #3b82f6; }
+    .theme-subscriber .deco-curve { border-color: #3b82f6; }
+    .theme-subscriber .deco-heart { color: #3b82f6; }
+    .theme-subscriber .badge-icon { background-color: #dbeafe; color: #3b82f6; }
+    .theme-subscriber .user-tag { background-color: #3b82f6; color: white; }
+    .theme-subscriber .bottom-bar { background-color: #3b82f6; }
+    .theme-subscriber .deco-sparkle { color: #3b82f6; }
+    .theme-subscriber .external-sparkle { color: #3b82f6; }
+
+    /* Sub - Sky 400 */
+    .theme-sub .bg-shadow { background-color: #38bdf8; }
+    .theme-sub .username-badge { background-color: #38bdf8; }
+    .theme-sub .deco-curve { border-color: #38bdf8; }
+    .theme-sub .deco-heart { color: #38bdf8; }
+    .theme-sub .badge-icon { background-color: #e0f2fe; color: #38bdf8; }
+    .theme-sub .user-tag { background-color: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; }
+    .theme-sub .bottom-bar { background-color: #38bdf8; }
+    .theme-sub .deco-sparkle { color: #38bdf8; }
+    .theme-sub .external-sparkle { color: #38bdf8; }
+
+    /* Regular - Sky 300 */
+    .theme-regular .bg-shadow { background-color: #7dd3fc; }
+    .theme-regular .username-badge { background-color: #7dd3fc; }
+    .theme-regular .deco-curve { border-color: #7dd3fc; }
+    .theme-regular .deco-heart { color: #7dd3fc; }
+    .theme-regular .bottom-bar { background-color: #7dd3fc; }
+    .theme-regular .deco-sparkle { color: #7dd3fc; }
+    .theme-regular .external-sparkle { color: #7dd3fc; }
+
+    /* Follower - Sky 200 */
+    .theme-follower .bg-shadow { background-color: #bae6fd; }
+    .theme-follower .username-badge { background-color: #bae6fd; color: #0369a1; }
+    .theme-follower .deco-curve { border-color: #bae6fd; }
+    .theme-follower .deco-heart { color: #7dd3fc; }
+    .theme-follower .user-tag { background-color: #bae6fd; color: #0369a1; }
+    .theme-follower .bottom-bar { background-color: #bae6fd; }
+    .theme-follower .deco-sparkle { color: #7dd3fc; }
+    .theme-follower .external-sparkle { color: #7dd3fc; }
+
+  </style>
+</head>
+<body>
+  <div id="chat-container"></div>
+
+  <script>
+    const MAX_MESSAGES = 6;
+    const MESSAGE_DURATION = 12000;
+    let messageCount = 0;
+
+    // Get channel from URL: ?channel=TU_CANAL
+    const urlParams = new URLSearchParams(window.location.search);
+    const channel = urlParams.get('channel');
+
+    if (channel) {
+      ComfyJS.onChat = (user, message, flags, self, extra) => {
+        let userType = 'regular';
+        
+        if (flags.mod) userType = 'mod';
+        else if (flags.vip) userType = 'vip';
+        else if (flags.subscriber) userType = 'subscriber';
+        
+        addMessage(user, message, userType);
+      };
+
+      ComfyJS.Init(channel);
+    }
+
+    function addMessage(username, message, userType) {
+      const container = document.getElementById('chat-container');
+      const id = `msg-${++messageCount}`;
+
+      const hasIcon = ['mod', 'subscriber'].includes(userType);
+      const tagInfo = getTagInfo(userType);
+
+      const messageEl = document.createElement('div');
+      messageEl.className = `chat-message theme-${userType}`;
+      messageEl.id = id;
+
+      messageEl.innerHTML = `
+        <div class="bg-shadow"></div>
+        <div class="message-box">
+          <div class="username-badge">${username}</div>
+          <div class="deco-curve"></div>
+          <div class="deco-heart">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          ${hasIcon ? `
+          <div class="badge-icon">
+            ${userType === 'mod' ? `
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            ` : `
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+              </svg>
+            `}
+          </div>
+          ` : ''}
+          <p class="message-text ${hasIcon ? 'has-icon' : ''} ${tagInfo ? 'has-tag' : ''}">${escapeHtml(message)}</p>
+          ${tagInfo ? `<div class="user-tag">${tagInfo}</div>` : ''}
+          <div class="bottom-bar"></div>
+          <div class="deco-sparkle">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="external-sparkle right-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/>
+          </svg>
+        </div>
+        <div class="external-sparkle right-2">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L13.09 8.26L19 6L14.74 10.91L21 12L14.74 13.09L19 18L13.09 15.74L12 22L10.91 15.74L5 18L9.26 13.09L3 12L9.26 10.91L5 6L10.91 8.26L12 2Z"/>
+          </svg>
+        </div>
+      `;
+
+      container.appendChild(messageEl);
+
+      // Remove old messages
+      const messages = container.querySelectorAll('.chat-message');
+      if (messages.length > MAX_MESSAGES) {
+        const oldest = messages[0];
+        oldest.classList.add('removing');
+        setTimeout(() => oldest.remove(), 400);
+      }
+
+      // Auto remove after duration
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('removing');
+          setTimeout(() => el.remove(), 400);
+        }
+      }, MESSAGE_DURATION);
+    }
+
+    function getTagInfo(userType) {
+      const tags = {
+        mod: 'mod',
+        vip: 'vip',
+        subscriber: 'sub',
+        sub: 'sub'
+      };
+      return tags[userType] || null;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
